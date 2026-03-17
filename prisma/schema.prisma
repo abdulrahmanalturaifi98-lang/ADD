@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String               @id @default(cuid())
+  name          String
+  email         String               @unique
+  passwordHash  String
+  gender        String?
+  age           Int?
+  height        Float?
+  currentWeight Float?
+  activityLevel String?
+  weightGoal    String?
+  dailyCalGoal  Int                  @default(2000)
+  dailyProtGoal Int                  @default(150)
+  dailyCarbGoal Int                  @default(250)
+  dailyFatGoal  Int                  @default(65)
+  onboarded     Boolean              @default(false)
+  createdAt     DateTime             @default(now())
+  meals         Meal[]
+  weightLogs    WeightLog[]
+  resetTokens   PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Meal {
+  id           String     @id @default(cuid())
+  userId       String
+  mealType     String
+  savedAt      DateTime   @default(now())
+  totalCal     Int
+  totalProtein Float
+  totalCarb    Float
+  totalFat     Float
+  totalFiber   Float
+  notes        String?
+  user         User       @relation(fields: [userId], references: [id])
+  items        MealItem[]
+}
+
+model MealItem {
+  id        String @id @default(cuid())
+  mealId    String
+  foodName  String
+  foodEmoji String
+  category  String
+  amount    Float
+  unit      String
+  calories  Float
+  protein   Float
+  carb      Float
+  fat       Float
+  fiber     Float
+  meal      Meal   @relation(fields: [mealId], references: [id], onDelete: Cascade)
+}
+
+model WeightLog {
+  id       String   @id @default(cuid())
+  userId   String
+  weight   Float
+  loggedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id])
+}

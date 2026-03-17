@@ -1,0 +1,11 @@
+{
+  "name": "وجبتي",
+  "short_name": "وجبتي",
+  "description": "نظام ذكي لتتبع التغذية والوجبات",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080d1a",
+  "theme_color": "#080d1a",
+  "lang": "ar",
+  "dir": "rtl"
+}

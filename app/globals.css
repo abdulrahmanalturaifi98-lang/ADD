@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+
+  /* Backgrounds */
+
+  --bg: #F7FBF8;
+  --surface: #EEF7F2;
+  --card: #FFFFFF;
+  --card-elevated: #FFFFFF;
+
+  /* Borders */
+
+  --border: #DCE8E1;
+
+  /* Brand */
+
+  --accent-primary: #22C55E;
+  --accent-secondary: #38BDF8;
+
+  /* Nutrition */
+
+  --accent-protein: #F59E0B;
+  --accent-carb: #F59E0B;
+  --accent-fat: #2DD4BF;
+  --accent-danger: #EF4444;
+
+  /* Text */
+
+  --text: #163229;
+  --text-secondary: #6B7C74;
+  --muted: #6B7C74;
+  --muted-soft: #9CA3AF;
+
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  direction: rtl;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+/* Animations */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.35s ease-out forwards;
+}
+
+/* Safe area */
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+}
+
+.bottom-nav-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
