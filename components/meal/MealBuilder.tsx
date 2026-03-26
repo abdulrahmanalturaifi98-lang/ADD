@@ -1,21 +1,41 @@
 "use client";
 
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   FoodCategory,
   FoodItem,
   categories,
+  foods,
   searchFoods,
 } from "@/lib/foodDatabase";
 import { calculateNutrition } from "@/lib/calculations";
 import { useI18n } from "@/lib/i18n/context";
 import { useAppStore } from "@/lib/store";
 import Modal from "@/components/ui/Modal";
+import { Utensils, Weight } from "lucide-react";
+
+type InputMode = "serving" | "grams";
 
 interface SelectedMealItem {
   id: string;
   food: FoodItem;
+  amount: number; // always in grams
+  inputMode: InputMode;
+  servingCount: number;
+}
+
+interface SavedMealItem {
+  foodId: string;
   amount: number;
+  inputMode: InputMode;
+  servingCount: number;
+}
+
+interface SavedMeal {
+  id: string;
+  name: string;
+  items: SavedMealItem[];
+  createdAt: string;
 }
 
 interface MealBuilderProps {
@@ -32,6 +52,10 @@ const mealTypes = [
   { id: "ما بعد التمرين", emoji: "🏋️", keyAr: "بعد التمرين", keyEn: "Post-Workout" },
 ];
 
+const SERVING_QUICK_COUNTS = [0.5, 1, 1.5, 2, 3];
+
+const foodMap = new Map(foods.map((f) => [f.id, f]));
+
 export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
   const { t, locale } = useI18n();
   const { showToast } = useAppStore();
@@ -43,6 +67,31 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const mealSummaryRef = useRef<HTMLDivElement>(null);
+
+  // Quick Meals state
+  const [savedMeals, setSavedMeals] = useState<SavedMeal[]>([]);
+  const [loadingSavedMeals, setLoadingSavedMeals] = useState(true);
+  const [showQuickMealSave, setShowQuickMealSave] = useState(false);
+  const [quickMealName, setQuickMealName] = useState("");
+  const [savingQuickMeal, setSavingQuickMeal] = useState(false);
+
+  const fetchSavedMeals = useCallback(async () => {
+    try {
+      const res = await fetch("/api/saved-meals");
+      if (res.ok) {
+        const data = await res.json();
+        setSavedMeals(data);
+      }
+    } catch {
+      // silently fail
+    } finally {
+      setLoadingSavedMeals(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSavedMeals();
+  }, [fetchSavedMeals]);
 
   const searchResults = useMemo(() => {
     return searchFoods(query, activeCategory);
@@ -68,19 +117,40 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
     setSelectedItems((prev) => {
       const existing = prev.find((item) => item.food.id === food.id);
       if (existing) {
+        // If already in serving mode, increment serving count
+        if (existing.inputMode === "serving") {
+          const newCount = existing.servingCount + 1;
+          return prev.map((item) =>
+            item.food.id === food.id
+              ? {
+                  ...item,
+                  servingCount: newCount,
+                  amount: Math.round(newCount * food.defaultServing.grams),
+                }
+              : item
+          );
+        }
+        // In grams mode, add one serving worth of grams
         return prev.map((item) =>
           item.food.id === food.id
-            ? { ...item, amount: item.amount + (food.quickAmounts?.[0] ?? 100) }
+            ? { ...item, amount: item.amount + food.defaultServing.grams }
             : item
         );
       }
+      // New item: default to serving mode with 1 serving
+      const defaultGrams = food.defaultServing.grams;
       return [
         ...prev,
-        { id: `${food.id}-${Date.now()}`, food, amount: food.quickAmounts?.[0] ?? 100 },
+        {
+          id: `${food.id}-${Date.now()}`,
+          food,
+          amount: defaultGrams,
+          inputMode: "serving" as InputMode,
+          servingCount: 1,
+        },
       ];
     });
 
-    // Scroll to meal summary on mobile after adding
     setTimeout(() => {
       mealSummaryRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, 100);
@@ -88,6 +158,37 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
 
   function handleRemoveFood(itemId: string) {
     setSelectedItems((prev) => prev.filter((item) => item.id !== itemId));
+  }
+
+  function handleToggleMode(itemId: string) {
+    setSelectedItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== itemId) return item;
+        if (item.inputMode === "serving") {
+          // Switch to grams — keep current amount
+          return { ...item, inputMode: "grams" as InputMode };
+        }
+        // Switch to serving — compute nearest serving count
+        const perServing = item.food.defaultServing.grams;
+        const newCount = Math.max(0.5, Math.round((item.amount / perServing) * 2) / 2);
+        return {
+          ...item,
+          inputMode: "serving" as InputMode,
+          servingCount: newCount,
+          amount: Math.round(newCount * perServing),
+        };
+      })
+    );
+  }
+
+  function handleServingCountChange(itemId: string, count: number) {
+    setSelectedItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== itemId) return item;
+        const grams = Math.round(count * item.food.defaultServing.grams);
+        return { ...item, servingCount: count, amount: grams };
+      })
+    );
   }
 
   function handleAmountChange(itemId: string, value: string) {
@@ -136,9 +237,10 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
 
       if (res.ok) {
         showToast(t("mealSaved") + " ✓");
-        setSelectedItems([]);
         setShowSaveModal(false);
         setNotes("");
+        // Show "Save as Quick Meal" prompt
+        setShowQuickMealSave(true);
         onMealSaved?.();
       } else {
         showToast(t("mealSaveError"));
@@ -150,13 +252,106 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
     }
   }
 
+  async function handleSaveQuickMeal() {
+    if (!quickMealName.trim() || !selectedItems.length) return;
+    setSavingQuickMeal(true);
+
+    try {
+      const items: SavedMealItem[] = selectedItems.map((item) => ({
+        foodId: item.food.id,
+        amount: item.amount,
+        inputMode: item.inputMode,
+        servingCount: item.servingCount,
+      }));
+
+      const res = await fetch("/api/saved-meals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: quickMealName.trim(), items }),
+      });
+
+      if (res.ok) {
+        showToast(t("quickMealSaved") + " ✓");
+        setShowQuickMealSave(false);
+        setQuickMealName("");
+        setSelectedItems([]);
+        fetchSavedMeals();
+      } else {
+        showToast(t("quickMealError"));
+      }
+    } catch {
+      showToast(t("error"));
+    } finally {
+      setSavingQuickMeal(false);
+    }
+  }
+
+  function handleSkipQuickMealSave() {
+    setShowQuickMealSave(false);
+    setQuickMealName("");
+    setSelectedItems([]);
+  }
+
+  function handleUseQuickMeal(savedMeal: SavedMeal) {
+    const items: SelectedMealItem[] = [];
+    const savedItems = savedMeal.items as SavedMealItem[];
+
+    for (const si of savedItems) {
+      const food = foodMap.get(si.foodId);
+      if (!food) continue;
+      items.push({
+        id: `${food.id}-${Date.now()}-${Math.random()}`,
+        food,
+        amount: si.amount,
+        inputMode: si.inputMode || "serving",
+        servingCount: si.servingCount || 1,
+      });
+    }
+
+    if (items.length > 0) {
+      setSelectedItems(items);
+      setTimeout(() => {
+        mealSummaryRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 100);
+    }
+  }
+
+  async function handleDeleteQuickMeal(id: string) {
+    try {
+      const res = await fetch(`/api/saved-meals/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setSavedMeals((prev) => prev.filter((m) => m.id !== id));
+        showToast(t("quickMealDeleted"));
+      }
+    } catch {
+      showToast(t("error"));
+    }
+  }
+
+  function getQuickMealTotals(savedMeal: SavedMeal) {
+    const savedItems = savedMeal.items as SavedMealItem[];
+    let cal = 0, protein = 0;
+    for (const si of savedItems) {
+      const food = foodMap.get(si.foodId);
+      if (!food) continue;
+      const n = calculateNutrition(food, si.amount);
+      cal += n.calories;
+      protein += n.protein;
+    }
+    return { cal: Math.round(cal), protein: Math.round(protein) };
+  }
+
   const getCatName = (cat: typeof categories[number]) => {
     return locale === "en" ? cat.nameEn : cat.nameAr;
   };
 
+  const getServingLabel = (food: FoodItem) => {
+    return locale === "en" ? food.defaultServing.labelEn : food.defaultServing.labelAr;
+  };
+
   return (
     <div className="space-y-4">
-      {/* Floating meal summary bar - visible when items exist */}
+      {/* Floating meal summary bar */}
       {selectedItems.length > 0 && (
         <div
           ref={mealSummaryRef}
@@ -178,6 +373,57 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
               {t("saveMeal")}
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Quick Meals Section — always visible */}
+      {!loadingSavedMeals && (
+        <div className="rounded-2xl border border-accent-primary/20 bg-accent-primary/5 p-4">
+          <div className="flex items-center justify-between mb-1">
+            <h2 className="text-base font-bold">{t("quickMeals")}</h2>
+            {savedMeals.length > 0 && (
+              <span className="text-[10px] text-muted">{savedMeals.length} {t("items")}</span>
+            )}
+          </div>
+          <p className="text-xs text-muted mb-3">{t("quickMealsDesc")}</p>
+
+          {savedMeals.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border/60 p-4 text-center">
+              <p className="text-xs text-muted">{t("noQuickMeals")}</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {savedMeals.map((meal) => {
+                const totals = getQuickMealTotals(meal);
+                const itemCount = (meal.items as SavedMealItem[]).length;
+                return (
+                  <div
+                    key={meal.id}
+                    className="rounded-xl border border-border bg-card p-3 flex items-center gap-3"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold">{meal.name}</div>
+                      <div className="text-[11px] text-muted mt-0.5">
+                        {itemCount} {t("items")} · {totals.cal} {t("kcal")} · {totals.protein}{t("gram")} {t("proteinShort")}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleUseQuickMeal(meal)}
+                      className="shrink-0 rounded-lg bg-accent-primary px-3 py-2 text-xs font-bold text-white"
+                    >
+                      {t("useQuickMeal")}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteQuickMeal(meal.id)}
+                      className="shrink-0 text-xs text-red-500 font-bold px-1"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -240,6 +486,9 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
                       <span>{t("carbShort")} {food.carb}{t("gram")}</span>
                       <span>{t("fatShort")} {food.fat}{t("gram")}</span>
                     </div>
+                    <div className="text-[11px] text-accent-primary/80 font-medium mt-0.5">
+                      {getServingLabel(food)} = {food.defaultServing.grams}{locale === "ar" ? "غ" : "g"}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -280,36 +529,117 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
                     </button>
                   </div>
 
-                  {/* Quick amounts */}
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {(item.food.quickAmounts ?? []).map((qa) => (
+                  {/* Toggle: Serving / Grams — segmented control */}
+                  <div className="flex items-center gap-2.5 mt-2">
+                    <div className="inline-flex rounded-full bg-border/40 p-0.5 gap-0.5">
                       <button
-                        key={qa}
-                        onClick={() => handleQuickAmount(item.id, qa)}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                          item.amount === qa
-                            ? "bg-accent-primary text-white"
-                            : "bg-card text-muted border border-border"
+                        type="button"
+                        onClick={() => {
+                          if (item.inputMode !== "serving") handleToggleMode(item.id);
+                        }}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-200 ${
+                          item.inputMode === "serving"
+                            ? "bg-accent-primary/15 text-accent-primary"
+                            : "bg-transparent text-muted/60 hover:text-muted"
                         }`}
                       >
-                        {qa}{item.food.unit}
+                        <Utensils size={13} strokeWidth={item.inputMode === "serving" ? 2.5 : 1.8} />
+                        <span>{locale === "ar" ? "حصة" : "Serving"}</span>
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (item.inputMode !== "grams") handleToggleMode(item.id);
+                        }}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-200 ${
+                          item.inputMode === "grams"
+                            ? "bg-accent-primary/15 text-accent-primary"
+                            : "bg-transparent text-muted/60 hover:text-muted"
+                        }`}
+                      >
+                        <Weight size={13} strokeWidth={item.inputMode === "grams" ? 2.5 : 1.8} />
+                        <span>{locale === "ar" ? "وزن" : "Weight"}</span>
+                      </button>
+                    </div>
+                    <span className="text-[10px] text-muted">
+                      {item.inputMode === "serving"
+                        ? `${getServingLabel(item.food)} = ${item.food.defaultServing.grams}${item.food.unit}`
+                        : t("gramsMode")}
+                    </span>
                   </div>
 
-                  {/* Manual input */}
-                  <div className="flex items-center gap-2 mt-2">
-                    <input
-                      type="number"
-                      min={0}
-                      step="1"
-                      inputMode="numeric"
-                      value={item.amount}
-                      onChange={(e) => handleAmountChange(item.id, e.target.value)}
-                      className="w-20 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-center outline-none focus:border-accent-primary"
-                    />
-                    <span className="text-xs text-muted">{item.food.unit}</span>
-                  </div>
+                  {item.inputMode === "serving" ? (
+                    <>
+                      {/* Quick serving counts */}
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {SERVING_QUICK_COUNTS.map((sc) => (
+                          <button
+                            key={sc}
+                            onClick={() => handleServingCountChange(item.id, sc)}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                              item.servingCount === sc
+                                ? "bg-accent-primary text-white"
+                                : "bg-card text-muted border border-border"
+                            }`}
+                          >
+                            {sc} {sc === 1 ? t("serving") : t("servings")}
+                          </button>
+                        ))}
+                      </div>
+                      {/* Manual serving input */}
+                      <div className="flex items-center gap-2 mt-2">
+                        <input
+                          type="number"
+                          min={0.25}
+                          step="0.25"
+                          inputMode="decimal"
+                          value={item.servingCount}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value);
+                            if (Number.isFinite(val) && val > 0) {
+                              handleServingCountChange(item.id, val);
+                            }
+                          }}
+                          className="w-20 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-center outline-none focus:border-accent-primary"
+                        />
+                        <span className="text-xs text-muted">
+                          {getServingLabel(item.food)} = {item.amount}{item.food.unit}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Quick gram amounts */}
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {(item.food.quickAmounts ?? []).map((qa) => (
+                          <button
+                            key={qa}
+                            onClick={() => handleQuickAmount(item.id, qa)}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                              item.amount === qa
+                                ? "bg-accent-primary text-white"
+                                : "bg-card text-muted border border-border"
+                            }`}
+                          >
+                            {qa}{item.food.unit}
+                          </button>
+                        ))}
+                      </div>
+                      {/* Manual grams input */}
+                      <div className="flex items-center gap-2 mt-2">
+                        <input
+                          type="number"
+                          min={0}
+                          step="1"
+                          inputMode="numeric"
+                          value={item.amount}
+                          onChange={(e) => handleAmountChange(item.id, e.target.value)}
+                          className="w-20 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-center outline-none focus:border-accent-primary"
+                        />
+                        <span className="text-xs text-muted">{item.food.unit}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               );
             })}
@@ -414,6 +744,46 @@ export default function MealBuilder({ onMealSaved }: MealBuilderProps) {
           >
             {saving ? t("saving") : t("save")}
           </button>
+        </div>
+      </Modal>
+
+      {/* Save as Quick Meal Modal */}
+      <Modal
+        isOpen={showQuickMealSave}
+        onClose={handleSkipQuickMealSave}
+        title={t("saveAsQuickMeal")}
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-muted">{t("quickMealsDesc")}</p>
+
+          <div>
+            <label className="text-xs font-semibold text-muted mb-1.5 block">
+              {t("quickMealName")}
+            </label>
+            <input
+              type="text"
+              value={quickMealName}
+              onChange={(e) => setQuickMealName(e.target.value)}
+              placeholder={t("quickMealNamePlaceholder")}
+              className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none transition focus:border-accent-primary"
+            />
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              onClick={handleSaveQuickMeal}
+              disabled={savingQuickMeal || !quickMealName.trim()}
+              className="flex-1 rounded-xl bg-accent-primary py-3 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {savingQuickMeal ? t("saving") : t("save")}
+            </button>
+            <button
+              onClick={handleSkipQuickMealSave}
+              className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-muted"
+            >
+              {t("skip")}
+            </button>
+          </div>
         </div>
       </Modal>
     </div>

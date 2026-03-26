@@ -25,6 +25,7 @@ model User {
   onboarded     Boolean              @default(false)
   createdAt     DateTime             @default(now())
   meals         Meal[]
+  savedMeals    SavedMeal[]
   weightLogs    WeightLog[]
   resetTokens   PasswordResetToken[]
 }
@@ -67,6 +68,15 @@ model MealItem {
   fat       Float
   fiber     Float
   meal      Meal   @relation(fields: [mealId], references: [id], onDelete: Cascade)
+}
+
+model SavedMeal {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  items     Json
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model WeightLog {

@@ -147,10 +147,15 @@ export async function POST(request: Request) {
       );
     }
 
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
+    console.error("[Register] Full error:", errorMessage);
+
     return NextResponse.json(
       {
         error: "حدث خطأ في الخادم، حاول مرة أخرى",
         errorKey: "serverError",
+        detail: process.env.NODE_ENV === "development" ? errorMessage : undefined,
       },
       { status: 500 }
     );

@@ -115,6 +115,26 @@ const ar = {
   calculatedFor: "القيم محسوبة حسب",
   per100: "لكل 100",
 
+  // Serving system
+  serving: "حصة",
+  servings: "حصص",
+  switchToGrams: "بالغرام",
+  switchToServing: "بالحصة",
+  gramsMode: "إدخال بالغرام",
+
+  // Quick Meals
+  quickMeals: "وجباتي السريعة",
+  quickMealsDesc: "أعد استخدام وجباتك المحفوظة بضغطة واحدة",
+  saveAsQuickMeal: "حفظ كوجبة سريعة؟",
+  quickMealName: "اسم الوجبة السريعة",
+  quickMealNamePlaceholder: "مثال: فطور البروتين...",
+  quickMealSaved: "تم حفظ الوجبة السريعة",
+  quickMealDeleted: "تم حذف الوجبة السريعة",
+  quickMealError: "تعذر حفظ الوجبة السريعة",
+  noQuickMeals: "لا توجد وجبات سريعة بعد",
+  useQuickMeal: "استخدام",
+  deleteQuickMeal: "حذف",
+
   // Save Meal Modal
   saveMealTitle: "حفظ الوجبة",
   mealType: "نوع الوجبة",
@@ -191,6 +211,16 @@ const ar = {
   arabic: "العربية",
   english: "English",
   settings: "الإعدادات",
+
+  // Daily Status
+  dailyStatus: "حالة اليوم",
+  statusOnTrack: "ملتزم",
+  statusClose: "متوسط",
+  statusOffPlan: "خارج الخطة",
+  statusOnTrackMsg: "يومك ممتاز، استمر على هذا المستوى",
+  statusCloseMsg: "قريب من الهدف، الوجبة القادمة تفرق",
+  statusOffPlanMsg: "تجاوزت اليوم وهذا عادي، ارجع في الوجبة الجاية",
+  statusNoMeals: "ابدأ يومك بتسجيل أول وجبة",
 
   // Insights
   insightLowCalories: "يومك ما زال في بدايته، يمكنك إضافة وجبة متوازنة",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useAppStore } from "@/lib/store";
 import { useI18n } from "@/lib/i18n/context";
@@ -62,6 +62,8 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const shownMilestones = useRef<Set<string>>(new Set());
+  const prevMealCount = useRef<number | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -80,6 +82,32 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchData();
   }, [fetchData, refreshKey]);
+
+  // Micro-feedback milestones
+  useEffect(() => {
+    if (!data || loading) return;
+    const { meals: m, totals: tot, goals: g } = data;
+    const prev = prevMealCount.current;
+    const isNewMeal = prev !== null && m.length > prev;
+    prevMealCount.current = m.length;
+
+    // Only trigger on new meal additions, not on initial load
+    if (!isNewMeal) return;
+
+    const ratio = g.cal > 0 ? tot.calories / g.cal : 0;
+    const shown = shownMilestones.current;
+
+    if (m.length === 1 && !shown.has("first")) {
+      shown.add("first");
+      showToast(locale === "ar" ? "بداية ممتازة 👌" : "Great start 👌");
+    } else if (ratio >= 0.45 && ratio <= 0.6 && !shown.has("half")) {
+      shown.add("half");
+      showToast(locale === "ar" ? "منتصف الطريق، كمل 👏" : "Halfway there, keep going 👏");
+    } else if (ratio >= 0.9 && ratio <= 1.1 && !shown.has("onTrack")) {
+      shown.add("onTrack");
+      showToast(locale === "ar" ? "ملتزم اليوم 🔥 استمر" : "On track today 🔥 Keep it up");
+    }
+  }, [data, loading, showToast, locale]);
 
   const handleDeleteMeal = async (mealId: string) => {
     setDeletingId(mealId);
@@ -209,6 +237,9 @@ export default function DashboardPage() {
         />
       </div>
 
+      {/* Daily Status */}
+      {!loading && <DailyStatusCard totals={totals} goals={goals} hasMeals={meals.length > 0} t={t} />}
+
       {/* Today's Meals */}
       <div>
         <h2 className="text-base font-bold mb-3">{t("todayMeals")}</h2>
@@ -266,6 +297,75 @@ function MacroCard({
       <div className="mt-1 text-[10px] text-muted">
         {remaining > 0 ? `${Math.round(remaining)}${t("gram")} ${t("remaining")}` : "✓"}
       </div>
+    </div>
+  );
+}
+
+function getDailyStatus(
+  totals: { calories: number },
+  goals: { cal: number }
+): "onTrack" | "close" | "offPlan" {
+  const ratio = totals.calories / goals.cal;
+
+  if (ratio >= 0.9 && ratio <= 1.1) return "onTrack";
+  if (ratio >= 0.75 && ratio <= 1.25) return "close";
+  return "offPlan";
+}
+
+function DailyStatusCard({
+  totals, goals, hasMeals, t,
+}: {
+  totals: { calories: number; protein: number; carb: number; fat: number; fiber: number };
+  goals: { cal: number; protein: number; carb: number; fat: number };
+  hasMeals: boolean;
+  t: (key: any) => string;
+}) {
+  if (!hasMeals) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between">
+          <div className="text-xs font-semibold text-muted">{t("dailyStatus")}</div>
+        </div>
+        <div className="text-sm text-muted mt-2">{t("statusNoMeals")}</div>
+      </div>
+    );
+  }
+
+  const status = getDailyStatus(totals, goals);
+
+  const config = {
+    onTrack: {
+      label: t("statusOnTrack"),
+      msg: t("statusOnTrackMsg"),
+      border: "border-accent-green/30",
+      bg: "bg-accent-green/5",
+      text: "text-accent-green",
+    },
+    close: {
+      label: t("statusClose"),
+      msg: t("statusCloseMsg"),
+      border: "border-accent-orange/30",
+      bg: "bg-accent-orange/5",
+      text: "text-accent-orange",
+    },
+    offPlan: {
+      label: t("statusOffPlan"),
+      msg: t("statusOffPlanMsg"),
+      border: "border-accent-red/30",
+      bg: "bg-accent-red/5",
+      text: "text-accent-red",
+    },
+  }[status];
+
+  return (
+    <div className={`rounded-2xl border ${config.border} ${config.bg} p-4`}>
+      <div className="flex items-center justify-between">
+        <div className="text-xs font-semibold text-muted">{t("dailyStatus")}</div>
+        <div className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${config.text} ${config.bg} border ${config.border}`}>
+          {config.label}
+        </div>
+      </div>
+      <div className={`text-sm font-bold mt-2 ${config.text}`}>{config.msg}</div>
     </div>
   );
 }

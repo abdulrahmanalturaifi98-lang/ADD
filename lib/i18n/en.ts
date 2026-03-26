@@ -117,6 +117,26 @@ const en: Record<TranslationKey, string> = {
   calculatedFor: "Calculated for",
   per100: "per 100",
 
+  // Serving system
+  serving: "serving",
+  servings: "servings",
+  switchToGrams: "In grams",
+  switchToServing: "By serving",
+  gramsMode: "Input in grams",
+
+  // Quick Meals
+  quickMeals: "My Quick Meals",
+  quickMealsDesc: "Reuse your saved meals with one click",
+  saveAsQuickMeal: "Save as Quick Meal",
+  quickMealName: "Quick Meal Name",
+  quickMealNamePlaceholder: "e.g. Protein Breakfast...",
+  quickMealSaved: "Quick meal saved",
+  quickMealDeleted: "Quick meal deleted",
+  quickMealError: "Failed to save quick meal",
+  noQuickMeals: "No quick meals yet",
+  useQuickMeal: "Use",
+  deleteQuickMeal: "Delete",
+
   // Save Meal Modal
   saveMealTitle: "Save Meal",
   mealType: "Meal Type",
@@ -193,6 +213,16 @@ const en: Record<TranslationKey, string> = {
   arabic: "العربية",
   english: "English",
   settings: "Settings",
+
+  // Daily Status
+  dailyStatus: "Daily Status",
+  statusOnTrack: "On Track",
+  statusClose: "Moderate",
+  statusOffPlan: "Off Plan",
+  statusOnTrackMsg: "Excellent day, keep this up",
+  statusCloseMsg: "Close to target, next meal makes the difference",
+  statusOffPlanMsg: "Went over today and that's okay, get back on track next meal",
+  statusNoMeals: "Start your day by logging your first meal",
 
   // Insights
   insightLowCalories: "Your day just started, consider adding a balanced meal",

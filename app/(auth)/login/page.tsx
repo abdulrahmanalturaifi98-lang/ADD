@@ -34,11 +34,13 @@ function LoginForm() {
 
       console.log("[Login] signIn result:", JSON.stringify(result));
 
-      if (result?.error) {
-        setError(t("invalidCredentials"));
-      } else if (result?.ok) {
+      if (result?.ok) {
+        // Success — ignore error field (NextAuth v5 beta may set
+        // "MissingCSRF" even on successful auth)
         router.push(callbackUrl);
         router.refresh();
+      } else if (result?.error) {
+        setError(t("invalidCredentials"));
       } else {
         setError(t("connectionError"));
       }

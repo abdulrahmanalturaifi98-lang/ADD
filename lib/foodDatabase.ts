@@ -25,6 +25,12 @@ export interface PortionOption {
   amount: number;
 }
 
+export interface ServingInfo {
+  labelAr: string;
+  labelEn: string;
+  grams: number;
+}
+
 export interface FoodItem {
   id: string;
 
@@ -48,10 +54,13 @@ export interface FoodItem {
   // وحدة الإدخال الافتراضية
   unit: FoodUnit;
 
+  // الحصة الافتراضية المنزلية
+  defaultServing: ServingInfo;
+
   // أوزان سريعة
   quickAmounts: number[];
 
-  // حصص جاهزة مستقبلية
+  // حصص جاهزة
   portionOptions?: PortionOption[];
 
   // مرادفات للبحث
@@ -112,6 +121,7 @@ const genericFoods: FoodItem[] = [
     fat: 3.6,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "صدر متوسط", labelEn: "Medium breast", grams: 150 },
     quickAmounts: [80, 120, 150, 200],
     portionOptions: [
       { label: "نصف صدر", amount: 100 },
@@ -135,6 +145,7 @@ const genericFoods: FoodItem[] = [
     fat: 8,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "ورك متوسط", labelEn: "Medium thigh", grams: 120 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["ورك دجاج", "فخذ دجاج", "chicken thigh"],
     sourceName: "Generic food reference",
@@ -151,6 +162,7 @@ const genericFoods: FoodItem[] = [
     fat: 11,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "بيضة واحدة", labelEn: "1 egg", grams: 50 },
     quickAmounts: [50, 100, 150, 200],
     portionOptions: [
       { label: "بيضة واحدة", amount: 50 },
@@ -174,6 +186,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.2,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "بياض بيضتين", labelEn: "2 egg whites", grams: 66 },
     quickAmounts: [60, 100, 150, 200],
     aliases: ["بياض", "بياض بيض", "egg white", "egg whites"],
     sourceName: "Generic food reference",
@@ -190,6 +203,7 @@ const genericFoods: FoodItem[] = [
     fat: 8,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "قطعة متوسطة", labelEn: "Medium piece", grams: 120 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["لحم", "لحم بقري", "beef", "lean beef"],
     sourceName: "Generic food reference",
@@ -206,6 +220,7 @@ const genericFoods: FoodItem[] = [
     fat: 12,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "كوب صغير", labelEn: "Small cup", grams: 120 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["مفروم", "لحم مفروم", "ground beef"],
     sourceName: "Generic food reference",
@@ -222,6 +237,7 @@ const genericFoods: FoodItem[] = [
     fat: 1,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "علبة صغيرة", labelEn: "Small can", grams: 85 },
     quickAmounts: [80, 100, 120, 160],
     aliases: ["تونة", "تونه", "tuna"],
     sourceName: "Generic food reference",
@@ -238,6 +254,7 @@ const genericFoods: FoodItem[] = [
     fat: 13,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "فيليه متوسط", labelEn: "Medium fillet", grams: 150 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["سمك سلمون", "salmon"],
     sourceName: "Generic food reference",
@@ -254,6 +271,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.3,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "حصة متوسطة", labelEn: "Medium serving", grams: 120 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["جمبري", "شريمب", "shrimp"],
     sourceName: "Generic food reference",
@@ -270,6 +288,7 @@ const genericFoods: FoodItem[] = [
     fat: 1.5,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "3 شرائح", labelEn: "3 slices", grams: 90 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["ديك رومي", "تركي", "turkey breast"],
     sourceName: "Generic food reference",
@@ -286,6 +305,7 @@ const genericFoods: FoodItem[] = [
     fat: 6,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "سكوب", labelEn: "1 scoop", grams: 30 },
     quickAmounts: [20, 30, 40, 60],
     portionOptions: [
       { label: "سكوب", amount: 30 },
@@ -310,6 +330,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.3,
     fiber: 0.4,
     unit: "g",
+    defaultServing: { labelAr: "كوب متوسط", labelEn: "Medium cup", grams: 180 },
     quickAmounts: [80, 120, 150, 200],
     portionOptions: [
       { label: "نصف كوب", amount: 80 },
@@ -333,6 +354,7 @@ const genericFoods: FoodItem[] = [
     fat: 6.9,
     fiber: 10.6,
     unit: "g",
+    defaultServing: { labelAr: "نصف كوب جاف", labelEn: "½ cup dry", grams: 40 },
     quickAmounts: [30, 50, 80, 100],
     aliases: ["oats", "oatmeal", "شوفان"],
     sourceName: "Generic food reference",
@@ -351,6 +373,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.1,
     fiber: 1.8,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "Medium potato", grams: 150 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["بطاطس", "بطاط", "potato", "boiled potato"],
     sourceName: "Generic food reference",
@@ -367,6 +390,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.1,
     fiber: 3,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "Medium sweet potato", grams: 130 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["بطاطا", "sweet potato"],
     sourceName: "Generic food reference",
@@ -383,6 +407,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.9,
     fiber: 1.8,
     unit: "g",
+    defaultServing: { labelAr: "كوب مطبوخ", labelEn: "1 cup cooked", grams: 140 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["معكرونة", "مكرونة", "pasta"],
     sourceName: "Generic food reference",
@@ -399,6 +424,7 @@ const genericFoods: FoodItem[] = [
     fat: 4.2,
     fiber: 7,
     unit: "g",
+    defaultServing: { labelAr: "شريحة", labelEn: "1 slice", grams: 30 },
     quickAmounts: [30, 60, 90, 120],
     portionOptions: [
       { label: "شريحة", amount: 30 },
@@ -419,6 +445,7 @@ const genericFoods: FoodItem[] = [
     fat: 7,
     fiber: 3,
     unit: "g",
+    defaultServing: { labelAr: "رغيف واحد", labelEn: "1 tortilla", grams: 45 },
     quickAmounts: [40, 60, 80, 100],
     aliases: ["راب", "wrap", "tortilla"],
     sourceName: "Generic food reference",
@@ -435,6 +462,7 @@ const genericFoods: FoodItem[] = [
     fat: 1.9,
     fiber: 2.8,
     unit: "g",
+    defaultServing: { labelAr: "كوب مطبوخ", labelEn: "1 cup cooked", grams: 185 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["كينوا", "quinoa"],
     sourceName: "Generic food reference",
@@ -455,6 +483,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.4,
     fiber: 3.3,
     unit: "g",
+    defaultServing: { labelAr: "كوب مقطع", labelEn: "1 cup chopped", grams: 90 },
     quickAmounts: [50, 100, 150, 200],
     aliases: ["broccoli"],
     sourceName: "Generic food reference",
@@ -471,6 +500,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.1,
     fiber: 0.5,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 120 },
     quickAmounts: [50, 100, 150, 200],
     aliases: ["cucumber"],
     sourceName: "Generic food reference",
@@ -487,6 +517,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.2,
     fiber: 1.2,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 125 },
     quickAmounts: [50, 100, 150, 200],
     aliases: ["بندورة", "tomato"],
     sourceName: "Generic food reference",
@@ -503,6 +534,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.2,
     fiber: 1.3,
     unit: "g",
+    defaultServing: { labelAr: "كوب مقطع", labelEn: "1 cup shredded", grams: 50 },
     quickAmounts: [30, 50, 80, 100],
     aliases: ["lettuce"],
     sourceName: "Generic food reference",
@@ -519,6 +551,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.3,
     fiber: 2.1,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 120 },
     quickAmounts: [40, 80, 100, 150],
     aliases: ["فلفل", "فلفل حلو", "bell pepper"],
     sourceName: "Generic food reference",
@@ -535,6 +568,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.2,
     fiber: 2.8,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 60 },
     quickAmounts: [50, 100, 150, 200],
     aliases: ["carrot"],
     sourceName: "Generic food reference",
@@ -551,6 +585,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.3,
     fiber: 1,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 120 },
     quickAmounts: [50, 100, 150, 200],
     aliases: ["كوسا", "zucchini"],
     sourceName: "Generic food reference",
@@ -571,6 +606,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.3,
     fiber: 2.6,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 120 },
     quickAmounts: [50, 100, 120, 150],
     aliases: ["banana"],
     sourceName: "Generic food reference",
@@ -589,6 +625,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.2,
     fiber: 2.4,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 180 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["apple"],
     sourceName: "Generic food reference",
@@ -605,6 +642,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.1,
     fiber: 2.4,
     unit: "g",
+    defaultServing: { labelAr: "حبة متوسطة", labelEn: "1 medium", grams: 130 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["orange"],
     sourceName: "Generic food reference",
@@ -621,6 +659,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.3,
     fiber: 4,
     unit: "g",
+    defaultServing: { labelAr: "كوب", labelEn: "1 cup", grams: 150 },
     quickAmounts: [50, 100, 125, 150],
     aliases: ["berries", "توت"],
     sourceName: "Generic food reference",
@@ -637,6 +676,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.4,
     fiber: 8,
     unit: "g",
+    defaultServing: { labelAr: "3 حبات", labelEn: "3 dates", grams: 30 },
     quickAmounts: [20, 30, 40, 60],
     portionOptions: [
       { label: "حبتان", amount: 20 },
@@ -662,6 +702,7 @@ const genericFoods: FoodItem[] = [
     fat: 0.1,
     fiber: 0,
     unit: "ml",
+    defaultServing: { labelAr: "كوب", labelEn: "1 cup", grams: 240 },
     quickAmounts: [100, 200, 250, 300],
     aliases: ["milk", "skim milk", "حليب"],
     sourceName: "Generic food reference",
@@ -678,6 +719,7 @@ const genericFoods: FoodItem[] = [
     fat: 5,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "علبة صغيرة", labelEn: "Small cup", grams: 150 },
     quickAmounts: [80, 120, 150, 200],
     aliases: ["greek yogurt", "يوناني", "زبادي"],
     sourceName: "Generic food reference",
@@ -696,6 +738,7 @@ const genericFoods: FoodItem[] = [
     fat: 4.3,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "نصف كوب", labelEn: "½ cup", grams: 113 },
     quickAmounts: [50, 100, 150, 200],
     aliases: ["cottage cheese", "جبنة قريش"],
     sourceName: "Generic food reference",
@@ -712,6 +755,7 @@ const genericFoods: FoodItem[] = [
     fat: 9,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "ملعقتان كبيرتان", labelEn: "2 tbsp", grams: 30 },
     quickAmounts: [30, 50, 80, 100],
     aliases: ["لبنة", "labneh"],
     sourceName: "Generic food reference",
@@ -728,6 +772,7 @@ const genericFoods: FoodItem[] = [
     fat: 10,
     fiber: 0,
     unit: "g",
+    defaultServing: { labelAr: "شريحة", labelEn: "1 slice", grams: 28 },
     quickAmounts: [20, 40, 60, 80],
     aliases: ["cheese", "low fat cheese", "جبن لايت"],
     sourceName: "Generic food reference",
@@ -748,6 +793,7 @@ const genericFoods: FoodItem[] = [
     fat: 14.7,
     fiber: 6.7,
     unit: "g",
+    defaultServing: { labelAr: "نصف حبة", labelEn: "½ avocado", grams: 68 },
     quickAmounts: [30, 50, 80, 100],
     aliases: ["avocado"],
     sourceName: "Generic food reference",
@@ -764,6 +810,7 @@ const genericFoods: FoodItem[] = [
     fat: 100,
     fiber: 0,
     unit: "ml",
+    defaultServing: { labelAr: "ملعقة طعام", labelEn: "1 tbsp", grams: 15 },
     quickAmounts: [5, 10, 15, 20],
     portionOptions: [
       { label: "ملعقة شاي", amount: 5 },
@@ -784,6 +831,7 @@ const genericFoods: FoodItem[] = [
     fat: 50,
     fiber: 6,
     unit: "g",
+    defaultServing: { labelAr: "ملعقتان كبيرتان", labelEn: "2 tbsp", grams: 32 },
     quickAmounts: [10, 20, 30, 40],
     aliases: ["peanut butter", "فول سوداني"],
     sourceName: "Generic food reference",
@@ -800,6 +848,7 @@ const genericFoods: FoodItem[] = [
     fat: 56,
     fiber: 10,
     unit: "g",
+    defaultServing: { labelAr: "ملعقتان كبيرتان", labelEn: "2 tbsp", grams: 32 },
     quickAmounts: [10, 20, 30, 40],
     aliases: ["almond butter"],
     sourceName: "Generic food reference",
@@ -816,6 +865,7 @@ const genericFoods: FoodItem[] = [
     fat: 50,
     fiber: 12,
     unit: "g",
+    defaultServing: { labelAr: "حفنة (23 حبة)", labelEn: "1 handful (23)", grams: 28 },
     quickAmounts: [10, 20, 30, 40],
     aliases: ["almonds", "almond"],
     sourceName: "Generic food reference",
@@ -832,6 +882,7 @@ const genericFoods: FoodItem[] = [
     fat: 65,
     fiber: 7,
     unit: "g",
+    defaultServing: { labelAr: "حفنة (7 حبات)", labelEn: "1 handful (7)", grams: 28 },
     quickAmounts: [10, 20, 30, 40],
     aliases: ["walnut", "walnuts", "عين الجمل"],
     sourceName: "Generic food reference",
@@ -852,6 +903,7 @@ const genericFoods: FoodItem[] = [
     fat: 4.5,
     fiber: 15,
     unit: "g",
+    defaultServing: { labelAr: "كوب محمص", labelEn: "1 cup popped", grams: 8 },
     quickAmounts: [10, 20, 30, 40],
     aliases: ["popcorn", "فشار"],
     sourceName: "Generic food reference",
@@ -868,6 +920,7 @@ const genericFoods: FoodItem[] = [
     fat: 9.6,
     fiber: 6,
     unit: "g",
+    defaultServing: { labelAr: "ربع كوب", labelEn: "¼ cup", grams: 60 },
     quickAmounts: [30, 50, 80, 100],
     aliases: ["hummus"],
     sourceName: "Generic food reference",
@@ -884,6 +937,7 @@ const genericFoods: FoodItem[] = [
     fat: 12,
     fiber: 6,
     unit: "g",
+    defaultServing: { labelAr: "لوح واحد", labelEn: "1 bar", grams: 60 },
     quickAmounts: [30, 50, 60, 80],
     aliases: ["protein bar", "بار بروتين"],
     sourceName: "Generic food reference",
@@ -904,6 +958,7 @@ const officialDishFoods: FoodItem[] = [
     fat: 4.1,
     fiber: 1.1,
     unit: "g",
+    defaultServing: { labelAr: "صحن متوسط", labelEn: "Medium plate", grams: 250 },
     quickAmounts: [150, 250, 350, 450],
     portionOptions: [
       { label: "صحن صغير", amount: 150 },
@@ -911,17 +966,14 @@ const officialDishFoods: FoodItem[] = [
       { label: "صحن كبير", amount: 350 },
     ],
     aliases: ["كبسه", "كبسة", "كبسة دجاج", "chicken kabsa", "kabsa"],
-    sourceName:
-      "Peer-reviewed Saudi traditional dishes nutrition study",
-    sourceUrl:
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
+    sourceName: "Peer-reviewed Saudi traditional dishes nutrition study",
+    sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
     sourceVerifiedAt: "2026-03-15",
     sourceConfidence: "high",
     isVerified: true,
     isFeatured: true,
     searchBoost: 30,
-    notes:
-      "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
+    notes: "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
   }),
   createFood({
     id: "official-saudi-meat-kabsa",
@@ -936,6 +988,7 @@ const officialDishFoods: FoodItem[] = [
     fat: 8.9,
     fiber: 1,
     unit: "g",
+    defaultServing: { labelAr: "صحن متوسط", labelEn: "Medium plate", grams: 250 },
     quickAmounts: [150, 250, 350, 450],
     portionOptions: [
       { label: "صحن صغير", amount: 150 },
@@ -943,16 +996,13 @@ const officialDishFoods: FoodItem[] = [
       { label: "صحن كبير", amount: 350 },
     ],
     aliases: ["كبسه لحم", "كبسة لحم", "meat kabsa"],
-    sourceName:
-      "Peer-reviewed Saudi traditional dishes nutrition study",
-    sourceUrl:
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
+    sourceName: "Peer-reviewed Saudi traditional dishes nutrition study",
+    sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
     sourceVerifiedAt: "2026-03-15",
     sourceConfidence: "high",
     isVerified: true,
     searchBoost: 26,
-    notes:
-      "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
+    notes: "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
   }),
   createFood({
     id: "official-saudi-chicken-mandi",
@@ -967,6 +1017,7 @@ const officialDishFoods: FoodItem[] = [
     fat: 4.8,
     fiber: 0.9,
     unit: "g",
+    defaultServing: { labelAr: "صحن متوسط", labelEn: "Medium plate", grams: 250 },
     quickAmounts: [150, 250, 350, 450],
     portionOptions: [
       { label: "صحن صغير", amount: 150 },
@@ -974,16 +1025,13 @@ const officialDishFoods: FoodItem[] = [
       { label: "صحن كبير", amount: 350 },
     ],
     aliases: ["مندي", "مندي دجاج", "chicken mandi"],
-    sourceName:
-      "Peer-reviewed Saudi traditional dishes nutrition study",
-    sourceUrl:
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
+    sourceName: "Peer-reviewed Saudi traditional dishes nutrition study",
+    sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
     sourceVerifiedAt: "2026-03-15",
     sourceConfidence: "high",
     isVerified: true,
     searchBoost: 24,
-    notes:
-      "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
+    notes: "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
   }),
   createFood({
     id: "official-saudi-saleeg",
@@ -998,18 +1046,16 @@ const officialDishFoods: FoodItem[] = [
     fat: 4.4,
     fiber: 0.3,
     unit: "g",
+    defaultServing: { labelAr: "صحن متوسط", labelEn: "Medium plate", grams: 250 },
     quickAmounts: [150, 250, 350, 450],
     aliases: ["سليق دجاج", "saleeg"],
-    sourceName:
-      "Peer-reviewed Saudi traditional dishes nutrition study",
-    sourceUrl:
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
+    sourceName: "Peer-reviewed Saudi traditional dishes nutrition study",
+    sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
     sourceVerifiedAt: "2026-03-15",
     sourceConfidence: "high",
     isVerified: true,
     searchBoost: 18,
-    notes:
-      "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
+    notes: "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
   }),
   createFood({
     id: "official-saudi-jareesh",
@@ -1024,18 +1070,16 @@ const officialDishFoods: FoodItem[] = [
     fat: 3.4,
     fiber: 1.4,
     unit: "g",
+    defaultServing: { labelAr: "صحن متوسط", labelEn: "Medium plate", grams: 250 },
     quickAmounts: [150, 250, 350, 450],
     aliases: ["جريش", "jareesh"],
-    sourceName:
-      "Peer-reviewed Saudi traditional dishes nutrition study",
-    sourceUrl:
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
+    sourceName: "Peer-reviewed Saudi traditional dishes nutrition study",
+    sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12641437/",
     sourceVerifiedAt: "2026-03-15",
     sourceConfidence: "high",
     isVerified: true,
     searchBoost: 18,
-    notes:
-      "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
+    notes: "قيمة مرجعية معيارية للطبق وقد تختلف حسب الوصفة المنزلية وحجم الحصة.",
   }),
 ];
 
@@ -1051,7 +1095,7 @@ function normalizeArabic(text: string) {
     .replace(/ؤ/g, "و")
     .replace(/ئ/g, "ي")
     .replace(/ـ/g, "")
-    .replace(/[ًٌٍَُِّْ]/g, "")
+    .replace(/[ًٌٍَُِّْ]/g, "")
     .replace(/[^\u0600-\u06FFa-z0-9\s-]/gi, " ")
     .replace(/\s+/g, " ");
 }
